@@ -10,17 +10,23 @@ use Illuminate\Support\Carbon;
 use App\Models\User;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use App\Events\UserRegistered;
+
 
 class QueueTestController extends Controller
 {
     public function test()
     {
         $user = User::create([
-            'name' => "har",
-            'email'=> "eresarlll@gmail.com",
+            'name' => "9feb",
+            'email'=> "9feb@gmail.com",
             'password' => Hash::make('har')
         ]);
-        SendWelcomeEmail::dispatch($user->email, $user->name);
-        return "Job Dispatched With Minutes dealy data";
+        // SendWelcomeEmail::dispatch($user->email, $user->name);
+            event(new UserRegistered($user));
+                return 'User created & event fired';
+
+
+        // return "Job Dispatched With Minutes dealy data";
     }
 }
