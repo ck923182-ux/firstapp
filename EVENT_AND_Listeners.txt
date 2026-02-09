@@ -1,0 +1,77 @@
+Events & Listeners
+“When something happens → automatically trigger actions”
+
+Example:
+
+User Registered → Send Email
+Order Created → Generate Invoice
+Payment Failed → Notify Admin
+
+🔹 What is an Event?
+An Event represents something that happened.
+UserRegistered
+OrderPlaced
+BlogPublished
+
+🔹 What is a Listener?
+SendWelcomeEmail
+LogActivity
+CreateNotification
+
+Flow
+Event Fired
+   ↓
+Listener Executes
+   ↓
+Does Action
+
+ Step 1: Create Event
+php artisan make:event UserRegistered
+app/Events/UserRegistered.php
+
+ Step 2: Create Listener
+php artisan make:listener SendWelcomeEmailListener
+app/Listeners/SendWelcomeEmailListener.php
+
+ Step 3: Pass Data Through Event
+app/Events/UserRegistered.php
+class UserRegistered
+{
+    public $user;
+
+    public function __construct($user)
+    {
+        $this->user = $user;
+    }
+}
+
+ Step 4: Handle Event In Listener
+app/Listeners/SendWelcomeEmailListener.php
+use App\Events\UserRegistered;
+use App\Jobs\SendWelcomeEmail;
+
+class SendWelcomeEmailListener
+{
+    public function handle(UserRegistered $event): void
+    {
+        SendWelcomeEmail::dispatch(
+            $event->user->email,
+            $event->user->name
+        );
+    }
+}
+ Step 7: Run Worker
+php artisan queue:work
+
+Result 
+User created
+↓
+Event fired
+↓
+Listener runs
+↓
+Job dispatched
+↓
+Email sent
+
+
